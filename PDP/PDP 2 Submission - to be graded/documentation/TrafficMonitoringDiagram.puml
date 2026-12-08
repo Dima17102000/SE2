@@ -2,8 +2,19 @@
 @startuml
 title Traffic Monitoring System - UML Class Diagram
 
+top to bottom direction
+
 skinparam classAttributeIconSize 0
-left to right direction
+skinparam linetype ortho
+skinparam nodesep 80
+skinparam ranksep 110
+skinparam padding 10
+skinparam shadowing false
+skinparam roundcorner 8
+
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam ArrowFontSize 11
 
 class Main <<Client>> {
     {static} +main(args: String[]): void
