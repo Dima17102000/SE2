@@ -1,0 +1,151 @@
+
+@startuml
+title Traffic Monitoring System - UML Class Diagram
+
+skinparam classAttributeIconSize 0
+left to right direction
+
+class Main <<Client>> {
+    {static} +main(args: String[]): void
+}
+
+class SimulationRunner <<Context>> {
+    -simulation: Simulation
+    +SimulationRunner(simulation: Simulation)
+    +setSimulation(simulation: Simulation): void
+    +run(steps: int): void
+}
+
+interface SimulationObserver <<Observer>> {
+    +onEvent(event: String): void
+}
+
+class ConsoleObserver <<ConcreteObserver>> {
+    +onEvent(event: String): void
+}
+
+class HistoryObserver <<ConcreteObserver>> {
+    -history: List<String>
+    +onEvent(event: String): void
+    +getHistory(): List<String>
+}
+
+abstract class Simulation <<Strategy>> <<Subject>> {
+    -observers: List<SimulationObserver>
+    +addObserver(observer: SimulationObserver): void
+    +removeObserver(observer: SimulationObserver): void
+    #notifyObservers(event: String): void
+    {abstract} +simulate(steps: int): void
+}
+
+class SingleTrafficLightSimulation <<ConcreteStrategy>> {
+    -consoleObserver: ConsoleObserver
+    -historyObserver: HistoryObserver
+    -factory: DeviceFactory
+    +SingleTrafficLightSimulation()
+    +getHistoryObserver(): HistoryObserver
+    +switchToVehicleTraffic(): void
+    +switchToPedestrianTraffic(): void
+    +simulate(steps: int): void
+}
+
+class FourWayIntersectionSimulation <<ConcreteStrategy>> {
+    -consoleObserver: ConsoleObserver
+    -historyObserver: HistoryObserver
+    -factory: DeviceFactory
+    +FourWayIntersectionSimulation()
+    +getHistoryObserver(): HistoryObserver
+    +switchToNorthSouth(): void
+    +switchToEastWest(): void
+    +simulate(steps: int): void
+}
+
+abstract class Device <<Subject>> {
+    -name: String
+    -observers: List<SimulationObserver>
+    +Device(name: String)
+    +getName(): String
+    +setName(name: String): void
+    +addObserver(observer: SimulationObserver): void
+    +removeObserver(observer: SimulationObserver): void
+    #notifyObservers(event: String): void
+}
+
+class VehiclePresenceSensor <<ConcreteSubject>> {
+    -vehiclePresent: boolean
+    +VehiclePresenceSensor(name: String)
+    +isVehiclePresent(): boolean
+    +setVehiclePresent(presence: boolean): void
+}
+
+class PedestrianPresenceSensor <<ConcreteSubject>> {
+    -pedestrianPresent: boolean
+    +PedestrianPresenceSensor(name: String)
+    +isPedestrianPresent(): boolean
+    +setPedestrianPresent(presence: boolean): void
+}
+
+class TrafficLightSensorActuator <<ConcreteSubject>> {
+    -lightStatus: LightStatus
+    +TrafficLightSensorActuator(name: String)
+    +getLightStatus(): LightStatus
+    +setLightStatus(status: LightStatus): void
+}
+
+class DeviceFactory <<Factory>> {
+    -observers: SimulationObserver[]
+    +DeviceFactory(observers: SimulationObserver...)
+    -configure(device: T): T
+    +createVehicleSensor(name: String): VehiclePresenceSensor
+    +createPedestrianSensor(name: String): PedestrianPresenceSensor
+    +createTrafficLight(name: String): TrafficLightSensorActuator
+}
+
+enum LightStatus {
+    RED
+    ORANGE
+    GREEN
+}
+
+' Strategy Pattern
+Main ..> SimulationRunner : uses
+Main ..> SingleTrafficLightSimulation : creates
+Main ..> FourWayIntersectionSimulation : creates
+
+SimulationRunner --> "1" Simulation : current strategy
+
+Simulation <|-- SingleTrafficLightSimulation
+Simulation <|-- FourWayIntersectionSimulation
+
+' Observer Pattern
+SimulationObserver <|.. ConsoleObserver
+SimulationObserver <|.. HistoryObserver
+
+Simulation --> "0..*" SimulationObserver : observers
+Device --> "0..*" SimulationObserver : observers
+
+' Device inheritance
+Device <|-- VehiclePresenceSensor
+Device <|-- PedestrianPresenceSensor
+Device <|-- TrafficLightSensorActuator
+
+' Factory
+SingleTrafficLightSimulation --> DeviceFactory
+FourWayIntersectionSimulation --> DeviceFactory
+
+DeviceFactory --> "0..*" SimulationObserver : configuration
+DeviceFactory ..> VehiclePresenceSensor : creates
+DeviceFactory ..> PedestrianPresenceSensor : creates
+DeviceFactory ..> TrafficLightSensorActuator : creates
+
+' Simulation devices
+SingleTrafficLightSimulation --> "1" PedestrianPresenceSensor
+SingleTrafficLightSimulation --> "2" VehiclePresenceSensor
+SingleTrafficLightSimulation --> "4" TrafficLightSensorActuator
+
+FourWayIntersectionSimulation --> "4" VehiclePresenceSensor
+FourWayIntersectionSimulation --> "4" TrafficLightSensorActuator
+
+TrafficLightSensorActuator --> LightStatus
+
+@enduml
