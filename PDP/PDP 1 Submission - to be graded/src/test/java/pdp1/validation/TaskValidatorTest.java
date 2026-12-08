@@ -13,21 +13,19 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class TaskValidatorTest {
 
-    private final TaskValidator validator = new TaskValidator();
-
     @Nested
     class NameValidationTests {
 
         @Test
         void validNameIsReturnedUnchanged() {
-            String result = validator.validateName("Study Java");
+            String result = TaskValidator.validateName("Study Java");
 
             assertEquals("Study Java", result);
         }
 
         @Test
         void surroundingWhitespaceIsRemoved() {
-            String result = validator.validateName(
+            String result = TaskValidator.validateName(
                     "  Study Java  ");
 
             assertEquals("Study Java", result);
@@ -39,7 +37,7 @@ class TaskValidatorTest {
         void invalidNamesThrowException(String name) {
             assertThrows(
                     IllegalArgumentException.class,
-                    () -> validator.validateName(name));
+                    () -> TaskValidator.validateName(name));
         }
 
         @Test
@@ -48,14 +46,14 @@ class TaskValidatorTest {
 
             assertEquals(
                     name,
-                    validator.validateName(name));
+                    TaskValidator.validateName(name));
         }
 
         @Test
         void longNonBlankNameIsAccepted() {
             String name = "A".repeat(1000);
 
-            String result = validator.validateName(name);
+            String result = TaskValidator.validateName(name);
 
             assertEquals(1000, result.length());
             assertEquals(name, result);
@@ -71,7 +69,7 @@ class TaskValidatorTest {
 
             assertEquals(
                     description,
-                    validator.validateDescription(description));
+                    TaskValidator.validateDescription(description));
         }
 
         @NullSource
@@ -79,26 +77,26 @@ class TaskValidatorTest {
         void nullDescriptionThrowsException(String description) {
             assertThrows(
                     IllegalArgumentException.class,
-                    () -> validator.validateDescription(description));
+                    () -> TaskValidator.validateDescription(description));
         }
 
         @Test
         void emptyDescriptionIsAccepted() {
             assertEquals(
                     "",
-                    validator.validateDescription(""));
+                    TaskValidator.validateDescription(""));
         }
 
         @Test
         void whitespaceOnlyDescriptionBecomesEmpty() {
             assertEquals(
                     "",
-                    validator.validateDescription("   "));
+                    TaskValidator.validateDescription("   "));
         }
 
         @Test
         void surroundingWhitespaceIsRemoved() {
-            String result = validator.validateDescription(
+            String result = TaskValidator.validateDescription(
                     "  Prepare for exam  ");
 
             assertEquals("Prepare for exam", result);
@@ -110,7 +108,7 @@ class TaskValidatorTest {
 
             assertEquals(
                     description,
-                    validator.validateDescription(description));
+                    TaskValidator.validateDescription(description));
         }
     }
 
@@ -123,14 +121,14 @@ class TaskValidatorTest {
 
             assertEquals(
                     date,
-                    validator.validateDueDate(date));
+                    TaskValidator.validateDueDate(date));
         }
 
         @Test
         void nullDueDateThrowsException() {
             assertThrows(
                     IllegalArgumentException.class,
-                    () -> validator.validateDueDate(null));
+                    () -> TaskValidator.validateDueDate(null));
         }
 
         @Test
@@ -139,7 +137,7 @@ class TaskValidatorTest {
 
             assertEquals(
                     date,
-                    validator.validateDueDate(date));
+                    TaskValidator.validateDueDate(date));
         }
 
         @Test
@@ -148,7 +146,7 @@ class TaskValidatorTest {
 
             assertEquals(
                     date,
-                    validator.validateDueDate(date));
+                    TaskValidator.validateDueDate(date));
         }
 
         @Test
@@ -157,7 +155,7 @@ class TaskValidatorTest {
 
             assertEquals(
                     date,
-                    validator.validateDueDate(date));
+                    TaskValidator.validateDueDate(date));
         }
     }
 }
