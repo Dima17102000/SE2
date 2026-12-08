@@ -6,3 +6,6 @@ __MACOSX/
 build/
 bin/
 *.class
+
+# ZIP archives
+*.zip
